@@ -6,8 +6,7 @@
 
 ## Frontend
 
-* The frontend exists at biteandbench-frontend/ directory.
-* It uses Bun with Expo/React Native.
-* Add, edit, and use styles from biteandbench-frontend/src/styles/*.
-* If a style is very specific, don't add it to biteandbench-frontend/src/styles/*.
+* The frontend is a Bun/Expo project inside biteandbench-frontend/.
+* Common styles live inside biteandbench-frontend/src/styles/*. Component-specific styles stay in the same file.
+* Use and create generic components inside biteandbench-frontend/src/components/*.
 * Run `bun fmt` and `bun lint` before committing.
