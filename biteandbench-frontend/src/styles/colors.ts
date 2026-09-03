@@ -25,10 +25,12 @@ const baseColors = {
   white: '#FFFFFF',
   shadow: '#000000',
   transparent: 'transparent',
+  error: '#EF4444',
 } as const;
 
 export const colors = {
   ...baseColors,
+  backdrop: hexToRgba(baseColors.shadow, 0.4),
   shadowCard: hexToRgba(baseColors.shadow, 0.04),
   shadowPrimary: hexToRgba(baseColors.primaryDark, 0.2),
   shadowDropdown: hexToRgba(baseColors.shadow, 0.12),

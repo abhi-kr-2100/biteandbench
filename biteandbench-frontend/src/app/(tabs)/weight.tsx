@@ -1,31 +1,35 @@
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Timeframe, TimeSeriesChart } from '@/components';
-import { colors, styles } from '@/styles';
+import React, { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { LogWeightCard, Timeframe, TimeSeriesChart, TimeSeriesPoint } from '@/components';
+import { kgToLbs, useWeightEntries, WeightUnit } from '@/repositories';
+import { styles } from '@/styles';
 
 export default function WeightScreen() {
   const [timeframe, setTimeframe] = useState<Timeframe>('Last 30 Days');
+  const [unit, setUnit] = useState<WeightUnit>('kg');
+
+  // Reactively subscribe to in-memory weight repository updates
+  const entries = useWeightEntries();
+
+  const chartData: TimeSeriesPoint[] = useMemo(() => {
+    return entries.map((record) => [
+      record.date,
+      unit === 'kg' ? record.weightKg : kgToLbs(record.weightKg),
+    ]);
+  }, [entries, unit]);
 
   return (
     <View style={styles.screenContainer}>
       <View style={styles.contentContainer}>
         <TimeSeriesChart
           title="Weight Trend"
-          data={[]}
-          unit="kg"
+          data={chartData}
+          unit={unit}
           timeframe={timeframe}
           onTimeframeChange={setTimeframe}
         />
 
-        <Pressable
-          style={styles.ctaButton}
-          accessibilityRole="button"
-          accessibilityLabel="Log Weight"
-        >
-          <Ionicons name="add" size={22} color={colors.white} style={styles.ctaIcon} />
-          <Text style={styles.ctaButtonText}>Log Weight</Text>
-        </Pressable>
+        <LogWeightCard unit={unit} onUnitChange={setUnit} />
       </View>
     </View>
   );

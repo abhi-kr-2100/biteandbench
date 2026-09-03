@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '@/styles';
+import { Button } from './Button';
 
 export interface DropdownOption<T extends string = string> {
   value: T;
@@ -13,7 +14,6 @@ export interface DropdownProps<T extends string = string> {
   options: readonly DropdownOption<T>[];
   onChange?: (value: T) => void;
   style?: StyleProp<ViewStyle>;
-  accessibilityLabel?: string;
 }
 
 export function Dropdown<T extends string = string>({
@@ -21,7 +21,6 @@ export function Dropdown<T extends string = string>({
   options,
   onChange,
   style,
-  accessibilityLabel,
 }: DropdownProps<T>) {
   const [open, setOpen] = useState(false);
 
@@ -37,25 +36,15 @@ export function Dropdown<T extends string = string>({
 
   return (
     <View style={[localStyles.container, style]}>
-      {open && (
-        <Pressable
-          style={localStyles.backdrop}
-          onPress={() => setOpen(false)}
-          accessibilityRole="button"
-          accessibilityLabel="Close dropdown"
-        />
-      )}
+      {open && <Button style={localStyles.backdrop} onPress={() => setOpen(false)} />}
 
-      <Pressable
+      <Button
         style={[
           localStyles.button,
           open && localStyles.buttonActive,
           !isInteractive && localStyles.buttonDisabled,
         ]}
         onPress={() => isInteractive && setOpen((prev) => !prev)}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? `Current selection: ${displayLabel}`}
-        accessibilityState={{ expanded: open }}
         disabled={!isInteractive}
       >
         <Text style={localStyles.buttonText}>{displayLabel}</Text>
@@ -67,19 +56,17 @@ export function Dropdown<T extends string = string>({
             style={localStyles.chevronIcon}
           />
         )}
-      </Pressable>
+      </Button>
 
       {open && (
         <View style={localStyles.menu}>
           {options.map((opt) => {
             const isSelected = opt.value === value;
             return (
-              <Pressable
+              <Button
                 key={opt.value}
                 style={[localStyles.menuItem, isSelected && localStyles.menuItemActive]}
                 onPress={() => handleSelect(opt.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
               >
                 <Text
                   style={[localStyles.menuItemText, isSelected && localStyles.menuItemTextActive]}
@@ -87,7 +74,7 @@ export function Dropdown<T extends string = string>({
                   {opt.label}
                 </Text>
                 {isSelected && <Ionicons name="checkmark" size={15} color={colors.primary} />}
-              </Pressable>
+              </Button>
             );
           })}
         </View>
@@ -108,6 +95,16 @@ const localStyles = StyleSheet.create({
     right: -1000,
     bottom: -1000,
     zIndex: 90,
+    backgroundColor: colors.transparent,
+    borderRadius: 0,
+    height: undefined,
+    paddingHorizontal: 0,
+    elevation: 0,
+    ...Platform.select({
+      web: {
+        boxShadow: 'none',
+      },
+    }),
   },
   button: {
     flexDirection: 'row',
@@ -118,6 +115,13 @@ const localStyles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 5,
+    height: undefined,
+    elevation: 0,
+    ...Platform.select({
+      web: {
+        boxShadow: 'none',
+      },
+    }),
   },
   buttonActive: {
     borderColor: colors.primary,
@@ -164,6 +168,15 @@ const localStyles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 9,
+    height: undefined,
+    borderRadius: 0,
+    backgroundColor: colors.transparent,
+    elevation: 0,
+    ...Platform.select({
+      web: {
+        boxShadow: 'none',
+      },
+    }),
   },
   menuItemActive: {
     backgroundColor: colors.surface,
